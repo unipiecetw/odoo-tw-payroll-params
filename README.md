@@ -7,7 +7,7 @@
 | 檔案 | 內容 | 使用的 Odoo 18 模組 | 狀態 |
 |---|---|---|---|
 | `tw_payroll_params.json` | 薪資法規參數 | `unipiece_payroll_timesheet` | 使用中 |
-| `tw_banks.json` | 台灣銀行與分行清單 | 開發中 | 準備中，尚未提供 |
+| `tw_banks.json` | 台灣銀行與分行清單 | `unipiece_tw_bank_list` | 清單已提供，模組測試中 |
 
 共同原則：
 
@@ -65,3 +65,47 @@ Odoo 18 模組 **`unipiece_payroll_timesheet`（攲器薪資計算-工時制）*
 2. 檢查格式：`python3 tools/sign.py check tw_payroll_params.json`（預期 `OK: N parameters`）。
 3. 若已啟用簽章，須重新簽章，並將 `tw_payroll_params.json.sig` 與 JSON 一起 commit。
 4. Commit 後，GitHub Actions（`.github/workflows/validate.yml`）會自動再檢查一次。
+
+---
+
+## 台灣銀行與分行清單（`tw_banks.json`）
+
+Odoo 18 模組 **`unipiece_tw_bank_list`** 使用的銀行清單：7 碼代號、名稱、地址、電話、是否啟用。模組使用者按【從 GitHub 更新】後，會先看到差異，**經會計管理員確認後才寫入**，不會自動更新，也不會刪除銀行或更動銀行帳號。
+
+### 資料來源與授權
+
+| 提供機關 | 資料 | 用來填 |
+|---|---|---|
+| 中央銀行／財金資訊股份有限公司 | [「總分支機構位置」查詢一覽表](https://data.gov.tw/dataset/24323) | 代號、名稱、地址、是否啟用 |
+| 金融監督管理委員會銀行局 | [金融機構基本資料查詢](https://www.banking.gov.tw/ch/home.jsp?id=60&parentpath=0,4)（機構代號檔、裁撤機構） | 電話、裁撤紀錄 |
+
+> 此開放資料依[政府資料開放授權條款－第1版](https://data.gov.tw/license)（Open Government Data License）進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。
+
+本清單是攲器整理後的資料，不代表上述機關的認可或保證。取得日期寫在檔案的 `data_date` 與 `sources`。轉載時請保留來源標示。
+
+### 檔案格式
+
+```json
+{"code": "0041654", "name": "臺灣銀行文山分行", "address": "台北市文山區羅斯福路六段218號", "phone": "02-86633456", "active": true}
+```
+
+| 欄位 | 說明 |
+|---|---|
+| `code` | 7 位數字的文字，前 3 碼是銀行，後 4 碼是分行。前面的 0 不可省略 |
+| `name`、`address` | 依官方資料，全形數字改為半形 |
+| `phone` | 區碼-號碼。官方名單沒有電話就留空白，例如多數農會與漁會 |
+| `active` | `false` 表示已裁撤，或客戶已移撥到其他分行 |
+
+- 每筆一行，依代號排列。已裁撤的分行改成 `"active": false`，**不刪除**；裁撤分行可能沒有地址和電話。
+- 臺灣新光（103）與京城（054）在銀行局名單已列裁撤，但財金公司仍列為可用，所以目前保持啟用，以財金公司為準。
+- 不收負責人姓名、國外分支機構，以及不在財金公司清單上的機構。
+
+### 每月更新
+
+1. 從上面兩個網站下載最新檔案。
+2. 重新整理：`python3 tools/tw_banks.py build --fisc R2_Location.csv --fsc bankno.xls --fsc-closed bnx.xls --date 取得日期 --previous tw_banks.json --out 新版.json`
+3. 看差異並確認：`python3 tools/tw_banks.py diff tw_banks.json 新版.json`
+4. 取代舊檔後檢查：`python3 tools/tw_banks.py check tw_banks.json`
+5. 若已啟用簽章：`python3 tools/tw_banks.py sign tw_banks.json private.key`，並把 `tw_banks.json.sig` 一起 commit。
+
+GitHub Actions 會再檢查一次，並和上一版比較。代號格式不對或重複、名稱空白、有多餘欄位、刪除分行，或筆數減少超過 5%，都會失敗。

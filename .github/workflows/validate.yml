@@ -1,11 +1,25 @@
 name: validate
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install cryptography
       - run: python3 tools/sign.py check tw_payroll_params.json
+      - run: python3 -m unittest discover -s tools -v
+      - name: check tw_banks.json against the previous version
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if git show "$BASE:tw_banks.json" > "$RUNNER_TEMP/previous.json" 2>/dev/null; then
+            python3 tools/tw_banks.py check tw_banks.json --previous "$RUNNER_TEMP/previous.json"
+          else
+            echo "No previous tw_banks.json to compare with"
+            python3 tools/tw_banks.py check tw_banks.json
+          fi
