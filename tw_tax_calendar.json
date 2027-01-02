@@ -41,7 +41,7 @@
     {"code": "cit_provisional", "name": "營利事業所得稅暫繳申報（曆年制）", "windows": [["09-01", "09-30"]], "january_extension": null, "basis": "所得稅法第67條"}
   ],
   "years": [
-    {"year": 2027, "calendar_status": "unverified"}
+    {"year": 2027, "calendar_status": "official"}
   ],
   "deadlines": [
     {"code": "withholding_payment", "start": "2027-01-01", "original_due": "2027-01-10", "due": "2027-01-11"},

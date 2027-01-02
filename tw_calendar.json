@@ -5,14 +5,21 @@
   "sources": [
     {
       "provider": "行政院人事行政總處",
-      "title": "中華民國政府行政機關辦公日曆表（116年）",
-      "url": "https://data.gov.tw/dataset/14718",
+      "title": "中華民國一百一十六年政府行政機關辦公日曆表（行政院 115-05-21 院授人培字第1153026132號函核定）",
+      "url": "https://www.dgpa.gov.tw/information?uid=30&pid=12982",
       "retrieved": "2027-01-02",
-      "used_for": "放假日、補假、補行上班（依 2026-05-21 公告的新聞報導整理，尚未與官方 CSV 逐日核對）"
+      "used_for": "放假日、補假、補行上班（逐日對照官方日曆表）"
+    },
+    {
+      "provider": "行政院人事行政總處",
+      "title": "新聞稿：行政院核定116年政府行政機關辦公日曆表（115.05.21）",
+      "url": "https://www.dgpa.gov.tw/information?uid=82&pid=12983",
+      "retrieved": "2027-01-02",
+      "used_for": "總放假日數 121 日、補假規則與日期"
     }
   ],
   "years": [
-    {"year": 2027, "announced": "2026-05-21", "days_off": 121, "status": "unverified"}
+    {"year": 2027, "announced": "2026-05-21", "days_off": 121, "status": "official"}
   ],
   "days": [
     {"date": "2027-01-01", "kind": "holiday", "name": "開國紀念日"},
@@ -26,7 +33,7 @@
     {"date": "2027-02-28", "kind": "holiday", "name": "和平紀念日"},
     {"date": "2027-03-01", "kind": "makeup", "name": "和平紀念日補假"},
     {"date": "2027-04-04", "kind": "holiday", "name": "兒童節"},
-    {"date": "2027-04-05", "kind": "holiday", "name": "民族掃墓節"},
+    {"date": "2027-04-05", "kind": "holiday", "name": "清明節"},
     {"date": "2027-04-06", "kind": "makeup", "name": "兒童節補假"},
     {"date": "2027-04-30", "kind": "makeup", "name": "勞動節補假"},
     {"date": "2027-05-01", "kind": "holiday", "name": "勞動節"},
