@@ -58,8 +58,8 @@
     },
     {
       "key": "post_zip3_xml",
-      "name": "3碼郵遞區號與行政區中心點經緯度對照表",
-      "url": "https://www.post.gov.tw/post/download/1050812_%E8%A1%8C%E6%94%BF%E5%8D%80%E7%B6%93%E7%B7%AF%E5%BA%A6%28toPost%29.xml",
+      "name": "縣市鄉鎮中英對照檔（3碼郵遞區號）",
+      "url": "https://www.post.gov.tw/post/download/County_h_10906.xml",
       "mode": "hash",
       "pattern": "",
       "why": "郵遞區號或行政區異動（tw_postal_codes.json）",

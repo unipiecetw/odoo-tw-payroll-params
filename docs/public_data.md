@@ -6,7 +6,7 @@
 |---|---|---|
 | `tw_calendar.json` | 政府行政機關辦公日曆（放假日、補假、補行上班） | 2027 年已與人事總處公告核對 |
 | `tw_tax_calendar.json` | 營業稅、扣繳、營所稅的申報與繳納期限（遇假日順延） | 2027 年已產生，依辦公日曆計算 |
-| `tw_postal_codes.json` | 3 碼郵遞區號與縣市、行政區 | 工具已寫好，**檔案尚未產生** |
+| `tw_postal_codes.json` | 3 碼郵遞區號與縣市、行政區、英文名 | 已產生，371 筆，資料日期 2020-06-12（郵政檔案的產生日） |
 | （不放檔案） | 全國營業（稅籍）登記：統編查公司名稱、地址 | 提供轉檔與查詢工具 |
 
 共同原則和 README 相同：只放政府或公開機構已公開的資料、註明來源與資料日期；Odoo 先顯示差異、經負責人確認才寫入；檔名固定。每個檔案都有 `check`、`diff`、`build`、`sign` 指令，用法寫在各工具開頭。`python3 -m unittest discover -s tools` 會一併檢查程式庫裡的這幾個檔案，所以不必改 `.github/workflows/validate.yml`。
@@ -67,20 +67,25 @@
 
 ## 郵遞區號與行政區（`tw_postal_codes.json`）
 
-**來源：** 中華郵政「[3碼郵遞區號與行政區中心點經緯度對照表](https://data.gov.tw/dataset/25489)」，XML，不定期更新。政府資料開放授權條款－第1版。
+**來源：** 中華郵政「[縣市鄉鎮中英對照檔](https://data.gov.tw/dataset/5949)」，檔案 `https://www.post.gov.tw/post/download/County_h_10906.xml`（檔內註明產生於 2020-06-12），不定期更新。政府資料開放授權條款－第1版。
 
 ```json
-{"code": "100", "county": "臺北市", "district": "中正區", "lng": 121.519884, "lat": 25.032405}
+{"code": "100", "county": "臺北市", "district": "中正區", "name_en": "Zhongzheng Dist., Taipei City"}
 ```
 
-- 縣市名稱一律用「臺」。`county` 只接受 22 個直轄市、縣市與「南海諸島」。
-- 依郵遞區號排列，不可重複；郵遞區號消失時 `check --previous` 會失敗，請先確認郵政公告。
+- 縣市名稱一律用「臺」。`county` 只接受 22 個直轄市、縣市；東沙群島（817）、南沙群島（819）在來源就列在高雄市下。
+- **同一個郵遞區號可以有好幾個行政區**：新竹市東區、北區、香山區都是 300，嘉義市東區、西區都是 600。所以不可重複的是「縣市＋行政區」，郵遞區號只要求由小到大。Odoo 用郵遞區號反查行政區時，要讓使用者在這兩處選一個。
+- 來源的「釣魚台」（290）沒有寫縣市，依中華郵政郵遞區號一覽表列在宜蘭縣下，寫成 `宜蘭縣` / `釣魚臺`，`build` 會印出這項整理。
+- 行政區消失時 `check --previous` 會失敗，請先確認郵政公告。
+- 這個來源沒有經緯度。之前考慮的「3碼郵遞區號與行政區中心點經緯度對照表」（[25489](https://data.gov.tw/dataset/25489)）是 2016 年的檔案，有經緯度但沒有英文名，所以改用較新的中英對照檔。
+
+**這一版怎麼來的（請留意）：** 這台工作機的網路連不到中華郵政和政府資料開放平臺（連線被擋），所以 2027-01-02 是用瀏覽器開啟上面的官方 XML，逐筆讀出 371 筆，重新組成同格式的 XML 再跑 `build` 產生。已核對：每縣市的行政區數（368 個鄉鎮市區，加東沙、南沙、釣魚臺）、中文縣市與英文縣市一致、區／鄉鎮／市與 Dist./Township/City 一致。建議在能下載的電腦上照下面步驟跑一次，`diff` 應該顯示「沒有差異」；若有差異，以官方檔為準。
 
 **產生：**
 
-1. 下載 XML：`https://www.post.gov.tw/post/download/1050812_行政區經緯度(toPost).xml`
-2. `python3 tools/tw_postal_codes.py build --xml 下載的.xml --date 今天 --out tw_postal_codes.json`
-3. `python3 tools/tw_postal_codes.py check tw_postal_codes.json`
+1. 下載 XML：`https://www.post.gov.tw/post/download/County_h_10906.xml`
+2. `python3 tools/tw_postal_codes.py build --xml County_h_10906.xml --date 2020-06-12 --retrieved 今天 --out 新版.json`（`--date` 填檔內的產生日期）
+3. `python3 tools/tw_postal_codes.py diff tw_postal_codes.json 新版.json`，確認後覆蓋，再跑 `check`
 
 **3+3 郵遞區號：** 中華郵政沒有把 3+3 全表放上開放資料平台，只提供 Windows 應用程式（RAR 安裝檔）和需要申請的 Web Service（[下載專區](https://www.post.gov.tw/post/internet/Download/index.jsp?ID=220306)），授權聲明是郵政自己的條款，不是政府資料開放授權條款。所以先做 3 碼；要 3+3 時，建議 Odoo 在輸入地址時呼叫郵政的 Web Service（需要公司提出申請），不把全表放進本程式庫。
 
@@ -115,7 +120,7 @@ python3 tools/tw_taxreg.py stats taxreg.sqlite
 
 ## 每月檢查（n8n）
 
-`docs/watch_list.json` 列出 20 個要留意的官方網頁：稅法與統一發票使用辦法、國稅申報期間、辦公日曆、郵遞區號，以及 12 個薪資參數來源（健保署、勞保局、勞動部、賦稅署、扣繳相關法規）。
+`docs/watch_list.json` 列出 20 個要留意的官方網頁：稅法與統一發票使用辦法、國稅申報期間、辦公日曆、郵遞區號（中英對照檔與下載專區），以及 12 個薪資參數來源（健保署、勞保局、勞動部、賦稅署、扣繳相關法規）。
 
 n8n 工作流程「法規與公開資料異動檢查（每月，未啟用）」每月 1 日 09:20 讀一次，每個網頁只擷取「修正日期」「更新日期」或標題這類固定文字（XML 檔則比對整份內容），和資料表 `public_data_watch` 裡上次的紀錄比較。只有內容改變、讀不到或第一次記錄時，才用客服 Gmail 寄一封 `[監控警報]` 開頭的信到 support@unipiece.info。沒有用到 AI。
 
