@@ -68,6 +68,82 @@ Odoo 18 模組 **`unipiece_payroll_timesheet`（攲器薪資計算-工時制）*
 
 ---
 
+## 勞健保級距與薪資費率（`tw_payroll_rates.json`、`tw_payroll_brackets.json`）
+
+給薪資模組計算勞保、就保、職災、勞退、健保與扣繳用的參數，分成兩個檔案：
+
+| 檔案 | 內容 |
+|---|---|
+| `tw_payroll_rates.json` | 單一數值：保險費率、負擔比率、每小時最低工資、扣繳率與門檻 |
+| `tw_payroll_brackets.json` | 級距表：勞保、就保、職災、勞退、健保的投保等級 |
+
+> 這兩個檔案是新增的，沒有放進 `tw_payroll_params.json`。目前安裝中的 `unipiece_payroll_timesheet` 會逐筆驗證代碼，遇到不認得的代碼會整批拒絕，所以等模組支援新代碼後再決定是否合併。
+
+共同規則與 `tw_payroll_params.json` 相同：每筆都有生效日，依發放日取用當天已生效的最新一筆；法規異動時**新增一筆新的生效日，不要改舊的那筆**。另外每筆都附 `source`（政府網址、資料日期、依據），`date` 是公告日期；官方檔案沒有公告日期時，是條文修正日期或取得日期，`ref` 會寫明。
+
+### 費率檔格式
+
+```json
+{"code": "li_rate", "effective_date": "2027-01-01", "value": 13, "note": "…", "source": {"url": "https://www.bli.gov.tw/0102606.html", "date": "2027-01-02", "ref": "…"}}
+```
+
+| `code` | 意義 | 允許範圍 |
+|---|---|---|
+| `li_rate` | 勞保普通事故保險費率（%，含就保 1%） | 0 ～ 15 |
+| `li_employee_share`、`li_employer_share` | 勞保被保險人、投保單位負擔比率（%） | 0 ～ 100 |
+| `ei_rate` | 就業保險費率（%） | 0 ～ 5 |
+| `ei_employee_share`、`ei_employer_share` | 就保被保險人、投保單位負擔比率（%） | 0 ～ 100 |
+| `oai_employer_share` | 職災保險投保單位負擔比率（%）。職災費率依行業別，以繳款單為準，不放在這裡 | 0 ～ 100 |
+| `lp_employer_min_rate` | 勞退雇主最低提繳率（%） | 0 ～ 20 |
+| `lp_voluntary_max_rate` | 勞退勞工自願提繳上限（%） | 0 ～ 20 |
+| `min_wage_hourly` | 每小時最低工資（每月最低工資是 `tw_payroll_params.json` 的 `nhi_basic_wage`） | 0 ～ 2,000 |
+| `nhi_employer_share` | 健保第一類受僱者投保單位負擔比率（%） | 0 ～ 100 |
+| `nhi_avg_dependents` | 健保投保單位負擔的平均眷口數 | 0 ～ 5 |
+| `wt_flat_rate` | 未申報免稅額時，薪資按全月給付總額扣繳率（%） | 0 ～ 30 |
+| `wt_nonmonthly_rate` | 兼職所得及非每月給付薪資扣繳率（%） | 0 ～ 30 |
+| `wt_monthly_exempt_tax` | 按月給付薪資，每月應扣稅額不超過此數免扣 | 0 ～ 100,000 |
+| `wt_start_single` | 扣繳稅額表無配偶及受扶養親屬者的起扣點；兼職及非每月給付未達此數免扣 | 0 ～ 1,000,000 |
+| `wt_nonresident_rate` | 非居住者薪資扣繳率（%） | 0 ～ 30 |
+| `wt_nonresident_low_rate`、`wt_nonresident_low_multiple` | 非居住者全月薪資在每月最低工資 × 倍數以下時的扣繳率（%）與倍數 | 0 ～ 30、0 ～ 5 |
+
+計算勞保與就保時請注意：
+
+- 適用就保的員工：勞保按 `li_rate − 1`%、就保按 `ei_rate`% **分開計算、各自四捨五入後再相加**，才會和勞保局分擔金額表一致。
+- 不適用就保的人（例如雇主本人、外籍移工、65 歲以上）：勞保同樣按 `li_rate − 1`% 計算（行政院 91 年函），不收就保。
+- 勞保與就保的投保上限不同（116 年起勞保 45,800、就保 50,600），要各自查級距表。
+
+### 級距檔格式
+
+每張表有代碼、生效日、來源，以及逐級的 `min`（含）、`max`（含）、`insured`（月投保薪資、月提繳工資或月投保金額）：
+
+```json
+{"level": 2, "min": 30901, "max": 31800, "insured": 31800}
+```
+
+| `code` | 內容 |
+|---|---|
+| `li_grade` | 勞保投保薪資分級表 |
+| `li_grade_trainee`、`li_grade_parttime`、`li_grade_sheltered` | 勞保分級表備註二～四：職訓受訓者、部分工時、庇護性就業身障者（薪資未達最低工資） |
+| `ei_grade` | 就業保險投保薪資分級表 |
+| `ei_grade_parttime`、`ei_grade_sheltered` | 就保分級表備註二、三 |
+| `oai_grade` | 勞工職業災害保險投保薪資分級表 |
+| `lp_grade` | 勞工退休金月提繳分級表（另有 `group` 組別） |
+| `nhi_grade` | 全民健康保險投保金額分級表（第一類受僱者） |
+
+- 第 1 級的 `min` 是 0，每一級的 `min` 必須是上一級 `max` + 1，中間不能有空隙。
+- 一般表的最後一級 `max` 是 `null`，代表「以上」。
+- 特殊級距表有 `continues_with`：薪資超過最後一級時，接著查那張表（例如部分工時 → 職訓受訓者 → 一般表）。
+
+### 更新參數
+
+1. 在兩個檔案末尾新增新生效日的那一筆或那一張表，`data_date` 改成取得日期。
+2. 檢查：`python3 tools/tw_payroll_tables.py check 檔名 --previous 上一版.json`。已發布的生效日被修改或刪除會失敗。
+3. 試查：`python3 tools/tw_payroll_tables.py lookup tw_payroll_brackets.json li_grade 2027-01-31 32000`。
+4. 若已啟用簽章：`python3 tools/tw_payroll_tables.py sign 檔名 private.key`，把 `.sig` 一起 commit。
+5. GitHub Actions 會再檢查一次，並和上一版比較。
+
+---
+
 ## 台灣銀行與分行清單（`tw_banks.json`）
 
 Odoo 18 模組 **`unipiece_tw_bank_list`** 使用的銀行清單：7 碼代號、名稱、地址、電話、是否啟用。模組使用者按【從 GitHub 更新】後，會先看到差異，**經會計管理員確認後才寫入**，不會自動更新，也不會刪除銀行或更動銀行帳號。

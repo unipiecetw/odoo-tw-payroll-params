@@ -23,3 +23,15 @@ jobs:
             echo "No previous tw_banks.json to compare with"
             python3 tools/tw_banks.py check tw_banks.json
           fi
+      - name: check payroll rates and brackets against the previous version
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          for f in tw_payroll_rates.json tw_payroll_brackets.json; do
+            if git show "$BASE:$f" > "$RUNNER_TEMP/previous.json" 2>/dev/null; then
+              python3 tools/tw_payroll_tables.py check "$f" --previous "$RUNNER_TEMP/previous.json"
+            else
+              echo "No previous $f to compare with"
+              python3 tools/tw_payroll_tables.py check "$f"
+            fi
+          done

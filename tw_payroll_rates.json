@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "data_date": "2027-01-02",
+  "parameters": [
+    {"code": "li_rate", "effective_date": "2026-01-01", "value": 12.5, "note": "勞保普通事故保險費率 115 年（含就保 1%）", "source": {"url": "https://www.bli.gov.tw/0102606.html", "date": "2027-01-02", "ref": "勞保局一般單位保險費分擔金額表（116年1月1日起適用）備註，取得日期"}},
+    {"code": "li_rate", "effective_date": "2027-01-01", "value": 13, "note": "勞保普通事故保險費率 116 年起由 12.5% 調為 13%（含就保 1%；勞保部分 12%）", "source": {"url": "https://www.bli.gov.tw/0102606.html", "date": "2027-01-02", "ref": "勞保局一般單位保險費分擔金額表（116年1月1日起適用）備註，取得日期"}},
+    {"code": "li_employee_share", "effective_date": "2027-01-01", "value": 20, "note": "勞保普通事故：被保險人負擔比率", "source": {"url": "https://www.bli.gov.tw/0102606.html", "date": "2027-01-02", "ref": "勞保局一般單位保險費分擔金額表（116年1月1日起適用）備註，取得日期"}},
+    {"code": "li_employer_share", "effective_date": "2027-01-01", "value": 70, "note": "勞保普通事故：投保單位負擔比率", "source": {"url": "https://www.bli.gov.tw/0102606.html", "date": "2027-01-02", "ref": "勞保局一般單位保險費分擔金額表（116年1月1日起適用）備註，取得日期"}},
+    {"code": "ei_rate", "effective_date": "2027-01-01", "value": 1, "note": "就業保險費率", "source": {"url": "https://www.bli.gov.tw/0102606.html", "date": "2027-01-02", "ref": "勞保局一般單位保險費分擔金額表（116年1月1日起適用）備註，取得日期"}},
+    {"code": "ei_employee_share", "effective_date": "2027-01-01", "value": 20, "note": "就業保險：被保險人負擔比率", "source": {"url": "https://www.bli.gov.tw/0102606.html", "date": "2027-01-02", "ref": "勞保局一般單位保險費分擔金額表（116年1月1日起適用）備註，取得日期"}},
+    {"code": "ei_employer_share", "effective_date": "2027-01-01", "value": 70, "note": "就業保險：投保單位負擔比率", "source": {"url": "https://www.bli.gov.tw/0102606.html", "date": "2027-01-02", "ref": "勞保局一般單位保險費分擔金額表（116年1月1日起適用）備註，取得日期"}},
+    {"code": "oai_employer_share", "effective_date": "2027-01-01", "value": 100, "note": "職業災害保險費全部由投保單位負擔；費率依行業別，以繳款單為準", "source": {"url": "https://www.bli.gov.tw/0102606.html", "date": "2027-01-02", "ref": "勞保局一般單位保險費分擔金額表（116年1月1日起適用）備註，取得日期"}},
+    {"code": "lp_employer_min_rate", "effective_date": "2005-07-01", "value": 6, "note": "雇主提繳勞退不得低於每月工資 6%（勞工退休金條例第14條第1項）", "source": {"url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=N0030020", "date": "2019-05-15", "ref": "勞工退休金條例第14條，條文最後修正日期"}},
+    {"code": "lp_voluntary_max_rate", "effective_date": "2005-07-01", "value": 6, "note": "勞工自願提繳上限 6%（勞工退休金條例第14條第3項）", "source": {"url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=N0030020", "date": "2019-05-15", "ref": "勞工退休金條例第14條，條文最後修正日期"}},
+    {"code": "min_wage_hourly", "effective_date": "2026-01-01", "value": 196, "note": "每小時最低工資 115 年", "source": {"url": "https://www.mol.gov.tw/1607/1632/1633/99195/", "date": "2026-09-24", "ref": "勞動部最低工資審議會決議（行政院 2026-10-01 院會）"}},
+    {"code": "min_wage_hourly", "effective_date": "2027-01-01", "value": 205, "note": "每小時最低工資 116 年（每月 30,900 元已在 tw_payroll_params.json）", "source": {"url": "https://www.mol.gov.tw/1607/1632/1633/99195/", "date": "2026-09-24", "ref": "勞動部最低工資審議會決議（行政院 2026-10-01 院會）"}},
+    {"code": "nhi_employer_share", "effective_date": "2027-01-01", "value": 60, "note": "健保第一類受僱者：投保單位負擔比率", "source": {"url": "https://www.nhi.gov.tw/ch/cp-20789-fd959-2576-1.html", "date": "2026-12-16", "ref": "健保署保險費負擔金額表(三)，網頁發布日期"}},
+    {"code": "nhi_avg_dependents", "effective_date": "2024-01-01", "value": 0.56, "note": "健保投保單位負擔之平均眷口數（113 年起）", "source": {"url": "https://www.nhi.gov.tw/ch/cp-20789-fd959-2576-1.html", "date": "2026-12-16", "ref": "健保署保險費負擔金額表(三)，網頁發布日期"}},
+    {"code": "wt_flat_rate", "effective_date": "2021-07-01", "value": 5, "note": "居住者薪資未申報免稅額時按全月給付總額扣 5%（條文版本日期）", "source": {"url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340028", "date": "2021-06-30", "ref": "各類所得扣繳率標準第2條、第3條，條文最後修正日期"}},
+    {"code": "wt_nonmonthly_rate", "effective_date": "2024-12-31", "value": 5, "note": "兼職所得及非每月給付之薪資按給付額扣 5%（第6條第2項，條文版本日期）", "source": {"url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340013", "date": "2024-12-31", "ref": "薪資所得扣繳辦法第6條、第7條，條文最後修正日期"}},
+    {"code": "wt_monthly_exempt_tax", "effective_date": "2024-12-31", "value": 2000, "note": "按月給付之薪資每月應扣稅額不超過 2,000 元免扣（第7條第1項）", "source": {"url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340013", "date": "2024-12-31", "ref": "薪資所得扣繳辦法第6條、第7條，條文最後修正日期"}},
+    {"code": "wt_start_single", "effective_date": "2026-01-01", "value": 90501, "note": "扣繳稅額表無配偶及受扶養親屬者起扣點 115 年度；兼職及非每月給付未達此數免扣", "source": {"url": "https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-q-and-a/national/individual-income-tax/withheld-rule/rule/NM11BZY", "date": "2026-04-10", "ref": "財政部稅務入口網問答 1505，網頁更新日期"}},
+    {"code": "wt_nonresident_rate", "effective_date": "2021-07-01", "value": 18, "note": "非居住者薪資扣繳率", "source": {"url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340028", "date": "2021-06-30", "ref": "各類所得扣繳率標準第2條、第3條，條文最後修正日期"}},
+    {"code": "wt_nonresident_low_rate", "effective_date": "2021-07-01", "value": 6, "note": "非居住者全月薪資在最低工資 1.5 倍以下者扣 6%", "source": {"url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340028", "date": "2021-06-30", "ref": "各類所得扣繳率標準第2條、第3條，條文最後修正日期"}},
+    {"code": "wt_nonresident_low_multiple", "effective_date": "2021-07-01", "value": 1.5, "note": "非居住者適用 6% 的倍數（乘以每月最低工資）", "source": {"url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340028", "date": "2021-06-30", "ref": "各類所得扣繳率標準第2條、第3條，條文最後修正日期"}}
+  ]
+}
