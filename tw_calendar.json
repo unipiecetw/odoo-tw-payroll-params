@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "data_date": "2027-01-02",
+  "license": "政府資料開放授權條款－第1版 https://data.gov.tw/license",
+  "sources": [
+    {
+      "provider": "行政院人事行政總處",
+      "title": "中華民國政府行政機關辦公日曆表（116年）",
+      "url": "https://data.gov.tw/dataset/14718",
+      "retrieved": "2027-01-02",
+      "used_for": "放假日、補假、補行上班（依 2026-05-21 公告的新聞報導整理，尚未與官方 CSV 逐日核對）"
+    }
+  ],
+  "years": [
+    {"year": 2027, "announced": "2026-05-21", "days_off": 121, "status": "unverified"}
+  ],
+  "days": [
+    {"date": "2027-01-01", "kind": "holiday", "name": "開國紀念日"},
+    {"date": "2027-02-04", "kind": "holiday", "name": "農曆除夕前一日"},
+    {"date": "2027-02-05", "kind": "holiday", "name": "農曆除夕"},
+    {"date": "2027-02-06", "kind": "holiday", "name": "春節"},
+    {"date": "2027-02-07", "kind": "holiday", "name": "春節"},
+    {"date": "2027-02-08", "kind": "holiday", "name": "春節"},
+    {"date": "2027-02-09", "kind": "makeup", "name": "春節補假"},
+    {"date": "2027-02-10", "kind": "makeup", "name": "春節補假"},
+    {"date": "2027-02-28", "kind": "holiday", "name": "和平紀念日"},
+    {"date": "2027-03-01", "kind": "makeup", "name": "和平紀念日補假"},
+    {"date": "2027-04-04", "kind": "holiday", "name": "兒童節"},
+    {"date": "2027-04-05", "kind": "holiday", "name": "民族掃墓節"},
+    {"date": "2027-04-06", "kind": "makeup", "name": "兒童節補假"},
+    {"date": "2027-04-30", "kind": "makeup", "name": "勞動節補假"},
+    {"date": "2027-05-01", "kind": "holiday", "name": "勞動節"},
+    {"date": "2027-06-09", "kind": "holiday", "name": "端午節"},
+    {"date": "2027-09-15", "kind": "holiday", "name": "中秋節"},
+    {"date": "2027-09-28", "kind": "holiday", "name": "孔子誕辰紀念日"},
+    {"date": "2027-10-10", "kind": "holiday", "name": "國慶日"},
+    {"date": "2027-10-11", "kind": "makeup", "name": "國慶日補假"},
+    {"date": "2027-10-25", "kind": "holiday", "name": "臺灣光復暨金門古寧頭大捷紀念日"},
+    {"date": "2027-12-24", "kind": "makeup", "name": "行憲紀念日補假"},
+    {"date": "2027-12-25", "kind": "holiday", "name": "行憲紀念日"},
+    {"date": "2027-12-31", "kind": "makeup", "name": "開國紀念日補假"}
+  ]
+}

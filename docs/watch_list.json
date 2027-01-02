@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "note": "n8n「法規與公開資料異動檢查（每月）」的監看清單。mode：first＝取第一個符合 pattern 的字串；all＝取所有符合的字串（去重、排序）；hash＝整份內容的雜湊。",
+  "items": [
+    {"key": "law_income_tax", "name": "所得稅法", "url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340003", "mode": "first", "pattern": "修正日期[：:]\\s*民國\\s*\\d+\\s*年\\s*\\d+\\s*月\\s*\\d+\\s*日", "why": "營所稅稅率與起徵額、暫繳與結算期間、扣繳期限（tw_tax_calendar.json）"},
+    {"key": "law_vat", "name": "加值型及非加值型營業稅法", "url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340080", "mode": "first", "pattern": "修正日期[：:]\\s*民國\\s*\\d+\\s*年\\s*\\d+\\s*月\\s*\\d+\\s*日", "why": "營業稅率（第 10 條）、申報期限（第 35 條）"},
+    {"key": "law_invoice_rules", "name": "統一發票使用辦法", "url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340082", "mode": "first", "pattern": "修正日期[：:]\\s*民國\\s*\\d+\\s*年\\s*\\d+\\s*月\\s*\\d+\\s*日", "why": "字軌配賦、開立與作廢規定（ezPay 模組）"},
+    {"key": "etax_filing_table", "name": "現行國稅申報、申請時間及受理單位一覽表", "url": "https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-introduction/VPogwlP", "mode": "first", "pattern": "更新日期[：:]\\s*\\d{2,3}-\\d{2}-\\d{2}", "why": "申報期間（tw_tax_calendar.json 的 rules）"},
+    {"key": "etax_work_calendar", "name": "國稅稅務工作行事曆", "url": "https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-knowledge/rjG7O2p", "mode": "first", "pattern": "更新日期[：:]\\s*\\d{2,3}-\\d{2}-\\d{2}", "why": "申報期間（tw_tax_calendar.json 的 rules）"},
+    {"key": "dgpa_calendar", "name": "政府行政機關辦公日曆表（資料集）", "url": "https://data.gov.tw/dataset/14718", "mode": "all", "pattern": "1\\d{2}年中華民國政府行政機關辦公日曆表[^<\"]{0,20}", "why": "新年度日曆或修正版公布（tw_calendar.json）"},
+    {"key": "post_zip3_xml", "name": "3碼郵遞區號與行政區中心點經緯度對照表", "url": "https://www.post.gov.tw/post/download/1050812_%E8%A1%8C%E6%94%BF%E5%8D%80%E7%B6%93%E7%B7%AF%E5%BA%A6%28toPost%29.xml", "mode": "hash", "pattern": "", "why": "郵遞區號或行政區異動（tw_postal_codes.json）"},
+    {"key": "post_zip_download", "name": "中華郵政郵遞區號下載專區", "url": "https://www.post.gov.tw/post/internet/Download/index.jsp?ID=220306", "mode": "all", "pattern": "\\d{3}/\\d{2}/\\d{2}", "why": "3+3 郵遞區號系統、介面規格書改版"}
+  ],
+  "not_yet": [
+    {"name": "電子發票資料交換標準（MIG）", "why": "財政部電子發票整合服務平台的公告頁是動態網頁，我找不到穩定的網址；ezPay 會處理 MIG，但改版時模組可能要跟著改。請在平台「下載專區」確認網址後再加入。"},
+    {"name": "各類所得扣繳率標準", "why": "屬於薪資參數，由另一個分支處理。"}
+  ]
+}

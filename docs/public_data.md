@@ -1,0 +1,118 @@
+# 公開資料：辦公日曆、稅務期限、郵遞區號、稅籍登記
+
+這份說明放在 `docs/`，等和薪資參數分支合併後，再把下面四個檔案併進 README 的檔案表：
+
+| 檔案 | 內容 | 狀態 |
+|---|---|---|
+| `tw_calendar.json` | 政府行政機關辦公日曆（放假日、補假、補行上班） | 2027 年已整理，**待與官方 CSV 核對** |
+| `tw_tax_calendar.json` | 營業稅、扣繳、營所稅的申報與繳納期限（遇假日順延） | 2027 年已產生，依辦公日曆計算 |
+| `tw_postal_codes.json` | 3 碼郵遞區號與縣市、行政區 | 工具已寫好，**檔案尚未產生** |
+| （不放檔案） | 全國營業（稅籍）登記：統編查公司名稱、地址 | 提供轉檔與查詢工具 |
+
+共同原則和 README 相同：只放政府或公開機構已公開的資料、註明來源與資料日期；Odoo 先顯示差異、經負責人確認才寫入；檔名固定。每個檔案都有 `check`、`diff`、`build`、`sign` 指令，用法寫在各工具開頭。`python3 -m unittest discover -s tools` 會一併檢查程式庫裡的這幾個檔案，所以不必改 `.github/workflows/validate.yml`。
+
+---
+
+## 辦公日曆（`tw_calendar.json`）
+
+**來源：** 行政院人事行政總處「[中華民國政府行政機關辦公日曆表](https://data.gov.tw/dataset/14718)」，CSV，每年更新一次（通常 5～7 月公告下一年）。政府資料開放授權條款－第1版。
+
+**格式：** 只列例外日，其他日子依星期判斷（週一到週五上班、週六日放假）。
+
+```json
+{"date": "2027-02-09", "kind": "makeup", "name": "春節補假"}
+```
+
+| 欄位 | 說明 |
+|---|---|
+| `kind` | `holiday` 紀念日或節日放假（含落在週末的，方便判斷國定假日加倍工資）；`makeup` 補假，必須在週一到週五；`workday` 補行上班，必須在週六或週日 |
+| `years[].days_off` | 全年放假天數。檢查工具會用「週末天數＋平日放假－補行上班」重算，對不上就拒絕 |
+| `years[].status` | `official`：由官方 CSV 產生；`unverified`：人工整理，尚未和 CSV 逐日核對 |
+
+**2027 年現況：** 人事總處網站不允許自動擷取，我這邊下載不到 CSV，所以 2027 年是依 2026-05-21 公告的新聞報導整理（經濟日報／中央社、104 職場力、自由時報），標為 `unverified`。三方一致：放假 121 天、9 個連假、沒有補行上班日，而檔案重算的結果也是 121 天。
+
+**更新（或核對 2027）：**
+
+1. 從資料集頁面下載當年度 CSV（`116年中華民國政府行政機關辦公日曆表_utf8bom.csv`，不要用「Google 行事曆專用」版）。
+2. `python3 tools/tw_calendar.py build --csv 下載的.csv --year 2027 --announced 2026-05-21 --date 今天 --previous tw_calendar.json --out 新版.json`
+3. `python3 tools/tw_calendar.py diff tw_calendar.json 新版.json`：正常情況只會看到名稱用字的差異和 `status` 改成 `official`。日期有差異就以官方為準。
+4. 取代舊檔後重新產生稅務期限表（見下一節），一起 commit。
+
+> 這是「政府行政機關」的日曆。民間企業依勞動基準法放假，國定假日相同，但補假日可由勞資雙方另行約定；模組應把它當成預設值，允許公司調整。
+
+---
+
+## 稅務期限表（`tw_tax_calendar.json`）
+
+**來源：** 財政部稅務入口網「[現行國稅申報、申請時間及受理單位一覽表](https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-introduction/VPogwlP)」與「[國稅稅務工作行事曆](https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-knowledge/rjG7O2p)」；扣繳稅款每月 10 日前繳清依[所得稅法第 92 條](https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=G0340003&flno=92)。
+
+`rules` 是規則，`deadlines` 是由規則加上辦公日曆算出的每年期限。`check` 會重算一次，和檔案不同就拒絕，所以辦公日曆更新後一定要重新 `build`。
+
+| `code` | 內容 | 期間 |
+|---|---|---|
+| `vat_return` | 營業稅申報（每二個月一期，申報上一期） | 單月 1～15 日 |
+| `withholding_payment` | 扣繳稅款繳納 | 每月 1～10 日 |
+| `withholding_statement` | 扣繳憑單、股利憑單申報 | 1 月 1～31 日；1 月有連續 3 天以上國定假日延到 2 月 5 日 |
+| `withholding_slip` | 憑單寄發給納稅義務人 | 2 月 10 日前；同上情形延到 2 月 15 日 |
+| `cit_final` | 營所稅結算申報及未分配盈餘申報 | 5 月 1～31 日 |
+| `cit_provisional` | 營所稅暫繳申報（曆年制） | 9 月 1～30 日 |
+
+**順延規則：** 期限末日遇放假日，順延到下一個上班日；政府公告的補行上班日算上班日，不順延（財政部曾公告「復查申請期間末日遇調整上班日，期間不延長」）。例如 2026 年的結算申報因 5/31 是星期日，延到 6/1。財政部若另行公告延長（例如災害），以公告為準，請在 Odoo 手動調整。
+
+**2027 年：** 22 個期限，其中 9 個順延，例如營業稅 5/15（星期六）延到 5/17、9/15（中秋節）延到 9/16；扣繳憑單 1/31 延到 2/1；憑單寄發 2/10（春節補假）延到 2/11。2027 年的辦公日曆還是 `unverified`，這份期限表跟著它，`years[].calendar_status` 會標示出來。
+
+**更新：** `python3 tools/tw_tax_calendar.py build --year 2028 --calendar tw_calendar.json --date 今天 --previous tw_tax_calendar.json --out 新版.json`，再用 `diff` 看差異。規則本身改變（修法）時，直接改檔案的 `rules` 後重新 `build`。
+
+---
+
+## 郵遞區號與行政區（`tw_postal_codes.json`）
+
+**來源：** 中華郵政「[3碼郵遞區號與行政區中心點經緯度對照表](https://data.gov.tw/dataset/25489)」，XML，不定期更新。政府資料開放授權條款－第1版。
+
+```json
+{"code": "100", "county": "臺北市", "district": "中正區", "lng": 121.519884, "lat": 25.032405}
+```
+
+- 縣市名稱一律用「臺」。`county` 只接受 22 個直轄市、縣市與「南海諸島」。
+- 依郵遞區號排列，不可重複；郵遞區號消失時 `check --previous` 會失敗，請先確認郵政公告。
+
+**產生：**
+
+1. 下載 XML：`https://www.post.gov.tw/post/download/1050812_行政區經緯度(toPost).xml`
+2. `python3 tools/tw_postal_codes.py build --xml 下載的.xml --date 今天 --out tw_postal_codes.json`
+3. `python3 tools/tw_postal_codes.py check tw_postal_codes.json`
+
+**3+3 郵遞區號：** 中華郵政沒有把 3+3 全表放上開放資料平台，只提供 Windows 應用程式（RAR 安裝檔）和需要申請的 Web Service（[下載專區](https://www.post.gov.tw/post/internet/Download/index.jsp?ID=220306)），授權聲明是郵政自己的條款，不是政府資料開放授權條款。所以先做 3 碼；要 3+3 時，建議 Odoo 在輸入地址時呼叫郵政的 Web Service（需要公司提出申請），不把全表放進本程式庫。
+
+---
+
+## 全國營業（稅籍）登記（不放檔案，用 `tools/tw_taxreg.py`）
+
+**來源：** 財政部財政資訊中心「[全國營業(稅籍)登記資料集](https://data.gov.tw/dataset/9400)」，每天更新，只含營業中的營業人。下載：`https://eip.fia.gov.tw/data/BGMOPEN1.zip`（或 `.csv`）。政府資料開放授權條款－第1版。
+
+**為什麼不放進程式庫：** 全國營業中的營業人有百萬筆以上，檔案是數百 MB 等級，而且每天變動。放進 git 會超過 GitHub 單檔 100 MB 的限制，每次更新還會讓歷史紀錄暴增。只放客戶的統編則會變成客戶資料，違反本程式庫的原則。
+
+| 做法 | 優點 | 缺點 |
+|---|---|---|
+| **A. Odoo 自己下載官方壓縮檔，匯入本機資料表（建議）** | 離線可查、含「使用統一發票」與行業別、資料來源單純 | 每次匯入要幾分鐘、占資料庫空間；建議每週或每月更新一次 |
+| B. 輸入統編時呼叫經濟部商工登記公示資料 API | 不占空間、即時 | 只有公司與商業登記，沒有「使用統一發票」；依賴外部服務 |
+| C. 放進本程式庫 | 和其他檔案一致 | 不可行，原因如上 |
+
+**工具：**
+
+```
+python3 tools/tw_taxreg.py vat 22099131                    # 檢查統編檢查碼（2023 年起的新規則也適用）
+python3 tools/tw_taxreg.py convert BGMOPEN1.zip --date 今天 --out taxreg.sqlite
+python3 tools/tw_taxreg.py lookup taxreg.sqlite 22099131
+python3 tools/tw_taxreg.py stats taxreg.sqlite
+```
+
+`convert` 會把資料轉成 SQLite 的 `business` 資料表（欄位定義在工具開頭），同時統計格式錯誤、重複與檢查碼不符的筆數。Odoo 模組可以照同樣的欄位對應直接寫進 PostgreSQL：`name` → 公司名稱、`address` → 地址、`vat` → 統一編號、`uses_invoice` → 是否使用統一發票。獨資、合夥商號的名稱可能含負責人姓名，只在 Odoo 內部查詢使用，不要再公開轉載。
+
+> 工具依官方公布的欄位名稱撰寫，並用假資料測試過；我這邊無法下載真正的 BGMOPEN1 檔案，第一次執行時請看一下 `convert` 輸出的統計數字是否合理。
+
+---
+
+## 每月檢查（n8n）
+
+`docs/watch_list.json` 列出要留意的官方頁面，n8n 工作流程「法規與公開資料異動檢查（每月）」每月讀一次，只有內容改變時才寄信到 support@unipiece.info。清單改了要同步改 n8n 裡「監看清單」節點。

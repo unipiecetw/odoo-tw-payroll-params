@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "data_date": "2027-01-02",
+  "license": "依著作權法第9條，法令與公文不得為著作權之標的；本檔由攲器依財政部公開資訊整理",
+  "sources": [
+    {
+      "provider": "財政部",
+      "title": "現行國稅申報、申請時間及受理單位一覽表",
+      "url": "https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-introduction/VPogwlP",
+      "retrieved": "2027-01-02",
+      "used_for": "申報期間、1 月連假延長規定"
+    },
+    {
+      "provider": "財政部",
+      "title": "國稅稅務工作行事曆",
+      "url": "https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-knowledge/rjG7O2p",
+      "retrieved": "2027-01-02",
+      "used_for": "申報期間"
+    },
+    {
+      "provider": "法務部",
+      "title": "所得稅法第92條（全國法規資料庫）",
+      "url": "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=G0340003&flno=92",
+      "retrieved": "2027-01-02",
+      "used_for": "扣繳稅款每月10日前繳清、憑單申報與寄發期限"
+    },
+    {
+      "provider": "行政院人事行政總處",
+      "title": "中華民國政府行政機關辦公日曆表",
+      "url": "https://data.gov.tw/dataset/14718",
+      "retrieved": "2027-01-02",
+      "used_for": "放假日與補行上班日，用來順延期限"
+    }
+  ],
+  "rules": [
+    {"code": "vat_return", "name": "營業稅銷售額與稅額申報（每二個月一期，申報上一期）", "windows": [["01-01", "01-15"], ["03-01", "03-15"], ["05-01", "05-15"], ["07-01", "07-15"], ["09-01", "09-15"], ["11-01", "11-15"]], "january_extension": null, "basis": "加值型及非加值型營業稅法第35條"},
+    {"code": "withholding_payment", "name": "各類所得扣繳稅款繳納（上一月扣繳的稅款）", "windows": [["01-01", "01-10"], ["02-01", "02-10"], ["03-01", "03-10"], ["04-01", "04-10"], ["05-01", "05-10"], ["06-01", "06-10"], ["07-01", "07-10"], ["08-01", "08-10"], ["09-01", "09-10"], ["10-01", "10-10"], ["11-01", "11-10"], ["12-01", "12-10"]], "january_extension": null, "basis": "所得稅法第92條"},
+    {"code": "withholding_statement", "name": "各類所得扣繳暨免扣繳憑單、股利憑單申報（上一年度）", "windows": [["01-01", "01-31"]], "january_extension": "02-05", "basis": "所得稅法第92條"},
+    {"code": "withholding_slip", "name": "扣繳憑單、股利憑單寄發給納稅義務人", "windows": [["01-01", "02-10"]], "january_extension": "02-15", "basis": "所得稅法第92條"},
+    {"code": "cit_final", "name": "營利事業所得稅結算申報及未分配盈餘申報（上一年度，曆年制）", "windows": [["05-01", "05-31"]], "january_extension": null, "basis": "所得稅法第71條、第102條之2"},
+    {"code": "cit_provisional", "name": "營利事業所得稅暫繳申報（曆年制）", "windows": [["09-01", "09-30"]], "january_extension": null, "basis": "所得稅法第67條"}
+  ],
+  "years": [
+    {"year": 2027, "calendar_status": "unverified"}
+  ],
+  "deadlines": [
+    {"code": "withholding_payment", "start": "2027-01-01", "original_due": "2027-01-10", "due": "2027-01-11"},
+    {"code": "vat_return", "start": "2027-01-01", "original_due": "2027-01-15", "due": "2027-01-15"},
+    {"code": "withholding_statement", "start": "2027-01-01", "original_due": "2027-01-31", "due": "2027-02-01"},
+    {"code": "withholding_payment", "start": "2027-02-01", "original_due": "2027-02-10", "due": "2027-02-11"},
+    {"code": "withholding_slip", "start": "2027-01-01", "original_due": "2027-02-10", "due": "2027-02-11"},
+    {"code": "withholding_payment", "start": "2027-03-01", "original_due": "2027-03-10", "due": "2027-03-10"},
+    {"code": "vat_return", "start": "2027-03-01", "original_due": "2027-03-15", "due": "2027-03-15"},
+    {"code": "withholding_payment", "start": "2027-04-01", "original_due": "2027-04-10", "due": "2027-04-12"},
+    {"code": "withholding_payment", "start": "2027-05-01", "original_due": "2027-05-10", "due": "2027-05-10"},
+    {"code": "vat_return", "start": "2027-05-01", "original_due": "2027-05-15", "due": "2027-05-17"},
+    {"code": "cit_final", "start": "2027-05-01", "original_due": "2027-05-31", "due": "2027-05-31"},
+    {"code": "withholding_payment", "start": "2027-06-01", "original_due": "2027-06-10", "due": "2027-06-10"},
+    {"code": "withholding_payment", "start": "2027-07-01", "original_due": "2027-07-10", "due": "2027-07-12"},
+    {"code": "vat_return", "start": "2027-07-01", "original_due": "2027-07-15", "due": "2027-07-15"},
+    {"code": "withholding_payment", "start": "2027-08-01", "original_due": "2027-08-10", "due": "2027-08-10"},
+    {"code": "withholding_payment", "start": "2027-09-01", "original_due": "2027-09-10", "due": "2027-09-10"},
+    {"code": "vat_return", "start": "2027-09-01", "original_due": "2027-09-15", "due": "2027-09-16"},
+    {"code": "cit_provisional", "start": "2027-09-01", "original_due": "2027-09-30", "due": "2027-09-30"},
+    {"code": "withholding_payment", "start": "2027-10-01", "original_due": "2027-10-10", "due": "2027-10-12"},
+    {"code": "withholding_payment", "start": "2027-11-01", "original_due": "2027-11-10", "due": "2027-11-10"},
+    {"code": "vat_return", "start": "2027-11-01", "original_due": "2027-11-15", "due": "2027-11-15"},
+    {"code": "withholding_payment", "start": "2027-12-01", "original_due": "2027-12-10", "due": "2027-12-10"}
+  ]
+}
